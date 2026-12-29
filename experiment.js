@@ -10,6 +10,57 @@ const respondentIsMobile = isMobileDevice();
 
 console.log(respondentIsMobile);
 
+//--------------------------------------------------SHARED MARKUP (styled in styles.css)--------------------------------------------------
+document.documentElement.classList.toggle("is-mobile", respondentIsMobile);
+
+// Message screen. `hint` is keyboard guidance, so it is only shown on desktop.
+function screenHtml({ badge = "", title, text = [], hint = "", media = "" }) {
+  return `
+    <div class="screen">
+      ${badge}
+      <h1>${title}</h1>
+      ${text.map((t) => `<p>${t}</p>`).join("")}
+      ${respondentIsMobile ? "" : media}
+      ${respondentIsMobile || !hint ? "" : `<p class="hint">${hint}</p>`}
+    </div>`;
+}
+
+const goodBadge = `<div class="badge good">✓</div>`;
+const badBadge = `<div class="badge bad">!</div>`;
+
+// Desktop key legend, e.g. [["E", "Fits"], ["I", "Does not fit"]]
+function keyOptionsHtml(options) {
+  if (respondentIsMobile) return ""; // mobile gets real buttons instead
+  return `
+    <div class="options ${options.length === 2 ? "two" : "four"}">
+      ${options
+        .map(
+          ([key, label], i) =>
+            `<div class="option opt-${i + 1}"><span class="key">${key}</span>${label}</div>`,
+        )
+        .join("")}
+    </div>`;
+}
+
+// Keyboard drawing with the given keys highlighted in option order
+function keyboardHtml(activeKeys) {
+  const rows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"].map((row) =>
+    [...row]
+      .map((k) => {
+        const i = activeKeys.indexOf(k);
+        return `<span class="${i < 0 ? "" : `opt-${i + 1}`}">${k}</span>`;
+      })
+      .join(""),
+  );
+  rows.push(`<span class="space"></span>`);
+  return `<div class="keyboard">${rows.map((r) => `<div class="keyboard-row">${r}</div>`).join("")}</div>`;
+}
+
+const primaryButton = (choice) =>
+  `<button class="primary-button">${choice}</button>`;
+const optionButton = (choice, index) =>
+  `<button class="touch-option opt-${index + 1}">${choice}</button>`;
+
 function getQueryParam(param) {
   const urlParams = new URLSearchParams(window.location.search);
   return urlParams.get(param);
@@ -63,46 +114,13 @@ const attentionCheck1 = {
       type: respondentIsMobile
         ? jsPsychHtmlButtonResponse
         : jsPsychHtmlKeyboardResponse,
-      stimulus: () => {
-        return `
-          <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:70vh;">
-            <p style="font-size:3rem; text-align:center; font-weight:bold;">What is 3 × 2?</p>
-            ${
-              respondentIsMobile
-                ? ""
-                : `
-                  <div style="display:flex; justify-content:center; gap:120px; font-size:20px;">
-                    <div style="background:rgb(32,150,11); border-radius:12px; padding:15px 25px; width:200px; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
-                      <div style="font-weight:bold;">[E]</div>
-                      <div style="font-size:2rem; font-weight:bold;">6</div>
-                    </div>
-                    <div style="background:rgb(105,135,236); border-radius:12px; padding:15px 25px; width:200px; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
-                      <div style="font-weight:bold;">[I]</div>
-                      <div style="font-size:2rem; font-weight:bold;">9</div>
-                    </div>
-                  </div>
-                `
-            }
-          </div>
-        `;
-      },
+      stimulus: () => `
+        <div class="trial">
+          <div class="card"><p class="word">What is 3 × 2?</p></div>
+          ${keyOptionsHtml([["E", "6"], ["I", "9"]])}
+        </div>`,
       choices: respondentIsMobile ? ["6", "9"] : ["e", "i"],
-      button_html: respondentIsMobile
-        ? (choice, index) => `
-          <button style="
-            font-size: clamp(1.5rem, 5vw, 2.5rem);
-            font-weight: 600;
-            padding: 2vh 2vw;
-            border-radius: 1vw;
-            border: none;
-            margin: 1vh;
-            background-color: ${index === 0 ? "rgb(32,150,11)" : "rgb(105,135,236)"};
-            color: white;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            width: 60vw;
-            max-width: 350px;
-          ">${choice}</button>`
-        : undefined,
+      button_html: respondentIsMobile ? optionButton : undefined,
       data: {
         part: "attention_check",
         question: "3 × 2",
@@ -132,46 +150,13 @@ const attentionCheck2 = {
       type: respondentIsMobile
         ? jsPsychHtmlButtonResponse
         : jsPsychHtmlKeyboardResponse,
-      stimulus: () => {
-        return `
-          <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:70vh;">
-            <p style="font-size:3rem; text-align:center; font-weight:bold;">What is 11-3?</p>
-            ${
-              respondentIsMobile
-                ? ""
-                : `
-                  <div style="display:flex; justify-content:center; gap:120px; font-size:20px;">
-                    <div style="background:rgb(32,150,11); border-radius:12px; padding:15px 25px; width:200px; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
-                      <div style="font-weight:bold;">[E]</div>
-                      <div style="font-size:2rem; font-weight:bold;">6</div>
-                    </div>
-                    <div style="background:rgb(105,135,236); border-radius:12px; padding:15px 25px; width:200px; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
-                      <div style="font-weight:bold;">[I]</div>
-                      <div style="font-size:2rem; font-weight:bold;">8</div>
-                    </div>
-                  </div>
-                `
-            }
-          </div>
-        `;
-      },
+      stimulus: () => `
+        <div class="trial">
+          <div class="card"><p class="word">What is 11-3?</p></div>
+          ${keyOptionsHtml([["E", "6"], ["I", "8"]])}
+        </div>`,
       choices: respondentIsMobile ? ["5", "8"] : ["e", "i"],
-      button_html: respondentIsMobile
-        ? (choice, index) => `
-          <button style="
-            font-size: clamp(1.5rem, 5vw, 2.5rem);
-            font-weight: 600;
-            padding: 2vh 2vw;
-            border-radius: 1vw;
-            border: none;
-            margin: 1vh;
-            background-color: ${index === 0 ? "rgb(32,150,11)" : "rgb(105,135,236)"};
-            color: white;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            width: 60vw;
-            max-width: 350px;
-          ">${choice}</button>`
-        : undefined,
+      button_html: respondentIsMobile ? optionButton : undefined,
       data: {
         part: "attention_check",
         question: "11 - 3",
@@ -200,71 +185,16 @@ const attentionCheck3 = {
     : jsPsychHtmlKeyboardResponse,
 
   stimulus: () => `
-    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:70vh;">
-      <p style="font-size:3rem; text-align:center; font-weight:bold; margin-bottom:4vh;">What is 5 + 7?</p>
-      
-      ${
-        respondentIsMobile
-          ? "" // mobile buttons handled separately
-          : `
-        <div style="
-          display:grid; 
-          grid-reamplate-columns: repeat ));
-          gap: 40px; 
-          justify-items:center;
-          max-width:900px;
-          width:100%;
-          margin:0 auto;
-        ">
-          <div style="background:rgb(32,150,11); border-radius:12px; padding:20px; box-shadow:0 4px 12px rgba(0,0,0,0.1); text-align:center;">
-            <div style="font-weight:bold; margin-bottom:8px;">[A]</div>
-            <div style="font-size:1.8rem; font-weight:bold;">10</div>
-          </div>
-          <div style="background:rgb(60,145,237); border-radius:12px; padding:20px; box-shadow:0 4px 12px rgba(0,0,0,0.1); text-align:center;">
-            <div style="font-weight:bold; margin-bottom:8px;">[S]</div>
-            <div style="font-size:1.8rem; font-weight:bold;">11</div>
-          </div>
-          <div style="background:rgb(237,80,80); border-radius:12px; padding:20px; box-shadow:0 4px 12px rgba(0,0,0,0.1); text-align:center;">
-            <div style="font-weight:bold; margin-bottom:8px;">[K]</div>
-            <div style="font-size:1.8rem; font-weight:bold;">12</div>
-          </div>
-          <div style="background:rgb(236,221,57); border-radius:12px; padding:20px; box-shadow:0 4px 12px rgba(0,0,0,0.1); text-align:center;">
-            <div style="font-weight:bold; margin-bottom:8px;">[L]</div>
-            <div style="font-size:1.8rem; font-weight:bold;">13</div>
-          </div>
-        </div>
-      `
-      }
-    </div>
-  `,
+        <div class="trial">
+          <div class="card"><p class="word">What is 5 + 7?</p></div>
+          ${keyOptionsHtml([["A", "10"], ["S", "11"], ["K", "12"], ["L", "13"]])}
+        </div>`,
 
   // Choices = labels for buttons or keypresses
   choices: respondentIsMobile ? ["10", "11", "12", "13"] : ["a", "s", "k", "l"],
 
   // Mobile button renderer
-  button_html: respondentIsMobile
-    ? (choice, index) => {
-        const colors = [
-          "rgb(32,150,11)", // green
-          "rgb(60,145,237)", // blue
-          "rgb(237,80,80)", // red
-          "rgb(236,221,57)", // yellow
-        ];
-        return `
-          <button style="
-            font-size: clamp(1.5rem, 5vw, 2.5rem);
-            font-weight: 600;
-            padding: 2vh 2vw;
-            border-radius: 1vw;
-            border: none;
-            margin: 1vh;
-            background-color: ${colors[index]};
-            color: white;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            width: 40vw;
-          ">${choice}</button>`;
-      }
-    : undefined,
+  button_html: respondentIsMobile ? optionButton : undefined,
 
   data: {
     part: "attention_check",
@@ -294,72 +224,14 @@ const attentionCheck4 = {
   type: respondentIsMobile
     ? jsPsychHtmlButtonResponse
     : jsPsychHtmlKeyboardResponse,
-  stimulus: () => {
-    return `
-      <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:70vh;">
-        <p style="font-size:3rem; text-align:center; font-weight:bold; margin-bottom:4vh;">What is 4 × 6?</p>
-        
-        ${
-          respondentIsMobile
-            ? ""
-            : `
-          <div style="
-            display:grid; 
-            grid-reamplate-columns: repeat ));
-            gap: 40px; 
-            justify-items:center;
-            max-width:900px;
-            width:100%;
-            margin:0 auto;
-          ">
-            <div style="background:rgb(32,150,11); border-radius:12px; padding:20px; box-shadow:0 4px 12px rgba(0,0,0,0.1); text-align:center;">
-              <div style="font-weight:bold; margin-bottom:8px;">[A]</div>
-              <div style="font-size:1.8rem; font-weight:bold;">18</div>
-            </div>
-            <div style="background:rgb(60,145,237); border-radius:12px; padding:20px; box-shadow:0 4px 12px rgba(0,0,0,0.1); text-align:center;">
-              <div style="font-weight:bold; margin-bottom:8px;">[S]</div>
-              <div style="font-size:1.8rem; font-weight:bold;">24</div>
-            </div>
-            <div style="background:rgb(237,80,80); border-radius:12px; padding:20px; box-shadow:0 4px 12px rgba(0,0,0,0.1); text-align:center;">
-              <div style="font-weight:bold; margin-bottom:8px;">[K]</div>
-              <div style="font-size:1.8rem; font-weight:bold;">36</div>
-            </div>
-            <div style="background:rgb(236,221,57); border-radius:12px; padding:20px; box-shadow:0 4px 12px rgba(0,0,0,0.1); text-align:center;">
-              <div style="font-weight:bold; margin-bottom:8px;">[L]</div>
-              <div style="font-size:1.8rem; font-weight:bold;">48</div>
-            </div>
-          </div>
-        `
-        }
-      </div>
-    `;
-  },
-
+  stimulus: () => `
+        <div class="trial">
+          <div class="card"><p class="word">What is 4 × 6?</p></div>
+          ${keyOptionsHtml([["A", "18"], ["S", "24"], ["K", "36"], ["L", "48"]])}
+        </div>`,
   choices: respondentIsMobile ? ["18", "24", "36", "48"] : ["a", "s", "k", "l"],
 
-  button_html: respondentIsMobile
-    ? (choice, index) => {
-        const colors = [
-          "rgb(32,150,11)", // green
-          "rgb(60,145,237)", // blue
-          "rgb(237,80,80)", // red
-          "rgb(236,221,57)", // yellow
-        ];
-        return `
-          <button style="
-            font-size: clamp(1.5rem, 5vw, 2.5rem);
-            font-weight: 600;
-            padding: 2vh 2vw;
-            border-radius: 1vw;
-            border: none;
-            margin: 1vh;
-            background-color: ${colors[index]};
-            color: white;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            width: 40vw;
-          ">${choice}</button>`;
-      }
-    : undefined,
+  button_html: respondentIsMobile ? optionButton : undefined,
 
   data: {
     part: "attention_check",
@@ -397,71 +269,22 @@ function generateFlatTrials(trialVars, respondentId, partLabel) {
         ? jsPsychHtmlButtonResponse
         : jsPsychHtmlKeyboardResponse,
       stimulus: () => `
-        <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:70vh;">
-          
-          <!-- CATEGORY -->
+        <div class="trial">
           ${
             vars.category
-              ? `
-            <div style="background:#ddd; border-radius:12px; padding:3vh 4vw; margin-bottom:4vh; text-align:center;">
-              <p style="font-size:1.2rem; color:#666;">Category</p>
-              <p style="font-size:2rem; font-weight:600; color:#222;">${vars.category}</p>
-            </div>`
+              ? `<div><p class="label">Category</p><p class="category">${vars.category}</p></div>`
               : ""
           }
-
-          <!-- IMAGE -->
           ${
             vars.img_src
-              ? `
-            <div style="background:#ddd; border-radius:12px; padding:3vh 4vw; margin-bottom:4vh; text-align:center;">
-              <img src="${vars.img_src}" alt="${vars.img_name || ""}" style="max-height:40vh; object-fit:contain;" />
-            </div>`
+              ? `<img class="photo" src="${vars.img_src}" alt="${vars.img_name || ""}" />`
               : ""
           }
-
-          <!-- ATTRIBUTE -->
-          <div style="background:#fff; border-radius:12px; padding:3vh 4vw; margin-bottom:4vh; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
-            <p style="font-size:2rem; font-weight:700; color:#111;">${vars.attribute}</p>
-          </div>
-
-          ${
-            respondentIsMobile
-              ? "" // real buttons handled by jsPsychHtmlButtonResponse
-              : `
-              <!-- DESKTOP FAKE BUTTONS -->
-              <div style="display:flex; justify-content:center; gap:120px; font-size:20px;">
-                <div style="text-align:center;">
-                  <div style="background:rgb(32,150,11); border-radius:12px; padding:15px 25px; width:200px; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
-                    <div style="font-weight:bold;">[E]</div>
-                    <div>Fits</div>
-                  </div>
-                </div>
-                <div style="text-align:center;">
-                  <div style="background:rgb(105,135,236); border-radius:12px; padding:15px 25px; width:200px; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
-                    <div style="font-weight:bold;">[I]</div>
-                    <div>Does not fit</div>
-                  </div>
-                </div>
-              </div>`
-          }
-        </div>
-      `,
+          <div class="card"><p class="word">${vars.attribute}</p></div>
+          ${keyOptionsHtml([["E", "Fits"], ["I", "Does not fit"]])}
+        </div>`,
       choices: respondentIsMobile ? ["Fits", "Does not fit"] : ["e", "i"],
-      button_html: respondentIsMobile
-        ? (choice, index) => `
-          <button style="
-            font-size:clamp(2rem,6vw,6rem);
-            font-weight:600;
-            padding:3vh 2vw;
-            border-radius:2vw;
-            border:none;
-            background-color:${index === 0 ? "rgb(32,150,11)" : "rgb(105,135,236)"};
-            color:white;
-            width:40vw;
-            box-shadow:0 0.5vw 1.5vw rgba(0,0,0,0.2);
-          ">${choice}</button>`
-        : undefined,
+      button_html: respondentIsMobile ? optionButton : undefined,
       data: {
         part: partLabel,
         respondent_id: respondentId,
@@ -518,142 +341,38 @@ function generateFlatMultiBrandTrials(
         ? jsPsychHtmlButtonResponse
         : jsPsychHtmlKeyboardResponse,
       stimulus: () => {
-        const attr = vars.attribute; // ✅ no vars.data
-        const brandImgs = imagePaths;
         const promptText = isPretest
           ? "Which image best represents:"
           : "Which brand best represents:";
         const brandKeys = ["A", "S", "K", "L"];
-        const brandKeyColors = [
-          "rgb(32, 150, 11)",
-          "rgb(60, 145, 237)",
-          "rgb(237, 80, 80)",
-          "rgb(236, 221, 57)",
-        ];
 
-        if (!respondentIsMobile) {
-          const cardStyle = `
-    background:#fff;
-    border-radius:12px;
-    padding:clamp(10px, 1.5vw, 20px);
-    width:100%;
-    max-width:240px;
-    min-width:0;
-    box-sizing:border-box;
-    text-align:center;
-    box-shadow:0 6px 16px rgba(0,0,0,0.1);
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:12px;
-  `;
+        const imageOptions = respondentIsMobile
+          ? "" // mobile gets real image buttons instead
+          : `
+          <div class="image-options">
+            ${imagePaths
+              .map(
+                (img, i) => `
+              <div class="image-option">
+                <img src="${img}" />
+                <span class="key opt-${i + 1}">${brandKeys[i]}</span>
+              </div>`,
+              )
+              .join("")}
+          </div>`;
 
-          const imageBlocks = brandImgs
-            .map(
-              (img, i) => `
-    <div style="${cardStyle}">
-      
-      <img
-        src="${img}"
-        style="
-          width:100%;
-          aspect-ratio:1/1;
-          object-fit:contain;
-        "
-      />
-
-      <div
-        style="
-          background:${brandKeyColors[i]};
-          border-radius:8px;
-          padding:8px 10px;
-          font-weight:bold;
-          font-family:'Courier New', monospace;
-          font-size:18px;
-        "
-      >
-        [${brandKeys[i]}]
-      </div>
-
-    </div>
-  `,
-            )
-            .join("");
-
-          return `
-    <div
-      style="
-        display:flex;
-        flex-direction:column;
-        align-items:center;
-        padding:4vh 4vw;
-        width:100%;
-        box-sizing:border-box;
-      "
-    >
-
-      <!-- Question Box -->
-      <div
-        style="
-          background:#ddd;
-          border-radius:16px;
-          padding:3vh 5vw;
-          width:min(800px, 90vw);
-          text-align:center;
-          margin:0 auto 4vh;
-          box-sizing:border-box;
-        "
-      >
-        <p style="font-size:1.5rem; color:#666;">
-          ${promptText}
-        </p>
-
-        <p
-          style="
-            font-size:2.2rem;
-            font-weight:700;
-            color:#111;
-          "
-        >
-          ${attr}
-        </p>
-      </div>
-
-      <!-- Brand Images Grid -->
-      <div
-        style="
-          display:grid;
-          grid-template-columns:repeat(4, minmax(0, 1fr));
-          gap:clamp(12px, 3vw, 48px);
-          width:min(1100px, 96vw);
-          margin-inline:auto;
-          justify-items:center;
-          box-sizing:border-box;
-        "
-      >
-        ${imageBlocks}
-      </div>
-
-    </div>
-  `;
-        }
-
-        // 📱 Mobile layout
-        return `<div style="text-align:center; padding:4vh 5vw;">
-                  <p style="font-size:1.2rem; color:#999;">${promptText}</p>
-                  <p style="font-size:1.6rem; font-weight:700; color:#111; margin-bottom:4vh;">${attr}</p>
-                </div>`;
+        return `
+        <div class="trial">
+          <div class="card">
+            <p class="label">${promptText}</p>
+            <p class="word">${vars.attribute}</p>
+          </div>
+          ${imageOptions}
+        </div>`;
       },
       choices: respondentIsMobile ? ["0", "1", "2", "3"] : ["a", "s", "k", "l"],
-      button_html: respondentIsMobile
-        ? (choice, index) => {
-            const img = imagePaths[index];
-            return `<button style="background:none; border:none; width:47%; aspect-ratio:1/1;
-                                    border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.15); overflow:hidden;">
-                      <img src="${img}" style="width:100%; height:100%; object-fit:contain;" />
-                    </button>`;
-          }
-        : undefined,
+      button_html: respondentIsMobile ? (choice, index) =>
+            `<button class="touch-image"><img src="${imagePaths[index]}" /></button>` : undefined,
       data: {
         part: partLabel,
         respondent_id: respondentId,
@@ -754,55 +473,14 @@ function makeTrial(img, attr, respondentId) {
       ? jsPsychHtmlButtonResponse
       : jsPsychHtmlKeyboardResponse,
     stimulus: () => `
-     
-  <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:70vh;">
-    <!-- IMAGE -->
-    <div style="background:#ddd; border-radius:12px; padding:3vh 4vw; margin-bottom:4vh; text-align:center;">
-      <img src="${img.img}" alt="${img.name}" style="max-height:40vh; object-fit:contain;" />
-    </div>
-
-    <!-- ATTRIBUTE -->
-    <div style="background:#fff; border-radius:12px; padding:3vh 4vw; margin-bottom:4vh; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
-      <p style="font-size:2rem; font-weight:700; color:#111;">${attr}</p>
-    </div>
-    ${
-      respondentIsMobile
-        ? ""
-        : `
-    <!-- DESKTOP FAKE BUTTONS -->
-    <div style="display:flex; justify-content:center; gap:120px; font-size:20px;">
-      <div style="text-align:center;">
-        <div style="background:rgb(32,150,11); border-radius:12px; padding:15px 25px; width:200px; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
-          <div style="font-weight:bold;">[E]</div>
-          <div>Fits</div>
-        </div>
-      </div>
-      <div style="text-align:center;">
-        <div style="background:rgb(105,135,236); border-radius:12px; padding:15px 25px; width:200px; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
-          <div style="font-weight:bold;">[I]</div>
-          <div>Does not fit</div>
-        </div>
-      </div>
-    </div>
-  </div>`
-    }
-`,
+      <div class="trial">
+        <img class="photo" src="${img.img}" alt="${img.name}" />
+        <div class="card"><p class="word">${attr}</p></div>
+        ${keyOptionsHtml([["E", "Fits"], ["I", "Does not fit"]])}
+      </div>`,
     choices: respondentIsMobile ? ["Fits", "Does not fit"] : ["e", "i"],
 
-    button_html: respondentIsMobile
-      ? (choice, index) => `
-      <button style="
-        font-size:clamp(2rem,6vw,6rem);
-        font-weight:600;
-        padding:3vh 2vw;
-        border-radius:2vw;
-        border:none;
-        background-color:${index === 0 ? "rgb(32,150,11)" : "rgb(105,135,236)"};
-        color:white;
-        width:40vw;
-        box-shadow:0 0.5vw 1.5vw rgba(0,0,0,0.2);
-      ">${choice}</button>`
-      : undefined,
+    button_html: respondentIsMobile ? optionButton : undefined,
 
     data: {
       part: "pretest_single_implicit",
@@ -990,35 +668,23 @@ function wrapTrialWithRTCheck(trial) {
           if (!lastReal) return "";
 
           if (lastReal.rt < minRT) {
-            return `<p style="font-size:2rem; color:red;">
-                      ⚡ Too fast! Please slow down.<br>
-                      ${respondentIsMobile ? "" : "Press any key to repeat."}
-                    </p>`;
+            return screenHtml({
+              badge: badBadge,
+              title: "Too fast! Please slow down.",
+              hint: "Press any key to repeat.",
+            });
           }
           if (lastReal.rt > maxRT) {
-            return `<p style="font-size:2rem; color:red;">
-                      🐢 Too slow! Please respond faster.<br>
-                      ${respondentIsMobile ? "" : "Press any key to repeat."}
-                    </p>`;
+            return screenHtml({
+              badge: badBadge,
+              title: "Too slow! Please respond faster.",
+              hint: "Press any key to repeat.",
+            });
           }
           return "";
         },
         choices: respondentIsMobile ? ["Continue"] : "ALL_KEYS",
-        button_html: respondentIsMobile
-          ? () => `
-            <button style="
-              font-size: clamp(2rem, 6vw, 6rem);
-              font-weight: 600;
-              padding: 2.5vh 6vw;
-              margin-top: 4vh;
-              border-radius: 2vw;
-              border: none;
-              background-color: rgba(237,80,80,0.9);
-              color: white;
-              width: 80vw;
-              max-width: 500px;
-            ">Continue</button>`
-          : undefined,
+        button_html: respondentIsMobile ? primaryButton : undefined,
         trial_duration: function () {
           const lastReal = getLastRealTrial();
           if (!lastReal) return 0;
@@ -1089,44 +755,23 @@ function wrapPretestBlock(trials, minCorrect, partLabel) {
             );
 
           const correctCount = blockData.filter({ accurate: true }).count();
-          const totalCount = blockData.count();
 
-          if (correctCount >= minCorrect) {
-            return `
-              <div style="text-align:center; font-size:2rem; font-weight:500;">
-                <p>✅ You got ${correctCount} correct.</p>
-                <p>Great! Moving on.</p>
-                ${respondentIsMobile ? "" : "<p>Press any key to continue</p>"}
-              </div>
-            `;
-          } else {
-            return `
-              <div style="text-align:center; font-size:2rem; font-weight:500;">
-                <p>❌ You only got ${correctCount} correct.</p>
-                <p>Please try again.</p>
-                ${respondentIsMobile ? "" : "<p>Press any key to continue</p>"}
-              </div>
-            `;
-          }
+          return correctCount >= minCorrect
+            ? screenHtml({
+                badge: goodBadge,
+                title: `You got ${correctCount} correct.`,
+                text: ["Great! Moving on."],
+                hint: "Press any key to continue",
+              })
+            : screenHtml({
+                badge: badBadge,
+                title: `You only got ${correctCount} correct.`,
+                text: ["Please try again."],
+                hint: "Press any key to continue",
+              });
         },
         choices: respondentIsMobile ? ["Continue"] : "ALL_KEYS",
-        button_html: respondentIsMobile
-          ? (choice, index) => `
-              <button style="
-                font-size: clamp(2rem, 6vw, 6rem); 
-                font-weight: 500;
-                padding: 2.5vh 6vw;
-                margin-top: 4vh;
-                border-radius: 2vw;
-                border: none;
-                background-color: rgba(62,126,245,0.91);
-                color: white;
-                box-shadow: 0 0.5vw 1.5vw rgba(0,0,0,0.2);
-                cursor: pointer;
-                width: 80vw;
-                max-width: 500px;
-              ">${choice}</button>`
-          : undefined,
+        button_html: respondentIsMobile ? primaryButton : undefined,
         on_finish: function (data) {
           data.is_feedback = true;
         },
@@ -1157,8 +802,6 @@ function wrapPretestBlock(trials, minCorrect, partLabel) {
 const preload = {
   type: jsPsychPreload,
   images: [
-    "img/SingleImplicitMotivationimage.png",
-    "img/MIAT_image.png",
     "pretest_img/pretest_cat.png",
     "pretest_img/pretest_fire.png",
     "pretest_img/pretest_driving.png",
@@ -1200,52 +843,16 @@ timeline.push({
   type: respondentIsMobile
     ? jsPsychHtmlButtonResponse
     : jsPsychHtmlKeyboardResponse,
-  stimulus: `
-    <div style="
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 5vw;
-      
-      <p1 style="font-size: clamp(1.6rem, 4.0vw, 2rem); font-weight: 600; margin-bottom: 2vh;">
-        Welcome to our Implicit Association Survey!
-      </p>
-      <p style="font-size: clamp(1.4rem, 4.5vw, 2rem); margin-bottom: 1vh;">
-        Thank you for your time!
-      </p>
-      ${
-        respondentIsMobile
-          ? ""
-          : '<p style="font-size: clamp(1rem, 3vw, 1.3rem); margin-bottom: 3vh;">Press space to continue.</p>'
-      }
-      <p style="color: white; font-size: clamp(0.8rem, 2.5vw, 1rem); margin-top: 5vh;">
-        Program built by Nicholas Brereton
-      </p>
-    </div>
-  `,
+  stimulus: screenHtml({
+    title: "Welcome to our Implicit Association Survey!",
+    text: ["Thank you for your time!"],
+    hint: "Press space to continue.",
+  }),
   save_trial_parameters: {
     stimulus: false,
   },
   // FIX: button_html must be a function, not a string
-  button_html: respondentIsMobile
-    ? (choice, index) => {
-        return `
-          <button style="
-            font-size: clamp(2rem, 6.0vw, 6.0rem);
-            font-weight: 500;
-            padding: 2.5vh 6vw;
-            margin-top: 4vh;
-            border-radius: 2.0vw;
-            border: none;
-            background-color: rgba(62, 126, 245, 0.91);
-            color: white;
-            box-shadow: 0 0.5vw 1.5vw rgba(0,0,0,0.2);
-            cursor: pointer;
-            width: 80vw;
-          ">${choice}</button>`;
-      }
-    : undefined,
+  button_html: respondentIsMobile ? primaryButton : undefined,
   choices: respondentIsMobile ? ["Begin"] : [" "],
 });
 
@@ -1269,51 +876,18 @@ timeline.push({
   type: respondentIsMobile
     ? jsPsychHtmlButtonResponse
     : jsPsychHtmlKeyboardResponse,
-  stimulus: `<div>
-    <h2 style = "font-size: 2.5rem"> This test measures response time.  There are no wrong answers. </h2>
-  </div>
-  ${
-    respondentIsMobile
-      ? ""
-      : `
-        <h3 style="font-size: clamp(1.2rem, 2.5vw, 2rem); margin-bottom: 2vh;">
-          Press any key to continue
-        </h3>
-        <img 
-          src='img/SingleImplicitMotivationimage.png' 
-          style="
-            width: auto;
-            max-width: 90vw;
-            max-height: 60vh;
-            object-fit: contain;
-            margin-top: 2vh;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-          "
-        />
-      `
-  }`,
+  stimulus: screenHtml({
+    title: "This test measures response time. There are no wrong answers.",
+    text: respondentIsMobile
+      ? []
+      : ["Rest your index fingers near the E and I keys."],
+    media: keyboardHtml(["E", "I"]),
+    hint: "Press any key to continue",
+  }),
   save_trial_parameters: {
     simulus: false,
   },
-  button_html: respondentIsMobile
-    ? (choice, index) => {
-        return `
-          <button style="
-            font-size: clamp(2rem, 6.0vw, 6.0rem);
-            font-weight: 500;
-            padding: 2.5vh 6vw;
-            margin-top: 4vh;
-            border-radius: 2.0vw;
-            border: none;
-            background-color: rgba(62, 126, 245, 0.91);
-            color: white;
-            box-shadow: 0 0.5vw 1.5vw rgba(0,0,0,0.2);
-            cursor: pointer;
-            width: 80vw;
-          ">${choice}</button>`;
-      }
-    : undefined,
+  button_html: respondentIsMobile ? primaryButton : undefined,
   choices: respondentIsMobile ? ["Ready"] : "ALL_KEYS",
 });
 
@@ -1337,35 +911,14 @@ timeline.push({
   type: respondentIsMobile
     ? jsPsychHtmlButtonResponse
     : jsPsychHtmlKeyboardResponse,
-  stimulus: `<div>
-  <h2 style = "font-size: 2.0rem" > We will begin with a pretest to establish a baseline. </h2>
-  </div>
-  ${
-    respondentIsMobile
-      ? ""
-      : "<p style='font-size: 18px> ;'>Press any key to begin </p>"
-  }`,
+  stimulus: screenHtml({
+    title: "We will begin with a pretest to establish a baseline.",
+    hint: "Press any key to begin",
+  }),
   save_trial_parameters: {
     simulus: false,
   },
-  button_html: respondentIsMobile
-    ? (choice, index) => {
-        return `
-          <button style="
-            font-size: clamp(2rem, 6.0vw, 6.0rem);
-            font-weight: 500;
-            padding: 2.5vh 6vw;
-            margin-top: 4vh;
-            border-radius: 2.0vw;
-            border: none;
-            background-color: rgba(62, 126, 245, 0.91);
-            color: white;
-            box-shadow: 0 0.5vw 1.5vw rgba(0,0,0,0.2);
-            cursor: pointer;
-            width: 80vw;
-          ">${choice}</button>`;
-      }
-    : undefined,
+  button_html: respondentIsMobile ? primaryButton : undefined,
   choices: respondentIsMobile ? ["Begin Pre-Test"] : "ALL_KEYS",
 });
 
@@ -1398,35 +951,12 @@ timeline.push({
   type: respondentIsMobile
     ? jsPsychHtmlButtonResponse
     : jsPsychHtmlKeyboardResponse,
-  stimulus: `
-    <div style="text-align:center; font-size: 2rem; font-weight: 500;">
-      <p>Thank you.</p>
-      <p>The real test will begin after this.</p>
-      ${
-        respondentIsMobile
-          ? "" // No keyboard text on mobile
-          : "<p>Press any key to begin</p>"
-      }
-    </div>
-  `,
-  button_html: respondentIsMobile
-    ? (choice, index) => {
-        return `
-          <button style="
-            font-size: clamp(2rem, 6.0vw, 6.0rem); 
-            font-weight: 500;
-            padding: 2.5vh 6vw;
-            margin-top: 4vh;
-            border-radius: 2.0vw;
-            border: none;
-            background-color: rgba(62, 126, 245, 0.91);
-            color: white;
-            box-shadow: 0 0.5vw 1.5vw rgba(0,0,0,0.2);
-            cursor: pointer;
-            width: 80vw;
-          ">${choice}</button>`;
-      }
-    : undefined,
+  stimulus: screenHtml({
+    title: "Thank you.",
+    text: ["The real test will begin after this."],
+    hint: "Press any key to begin",
+  }),
+  button_html: respondentIsMobile ? primaryButton : undefined,
   choices: respondentIsMobile ? ["Begin"] : "ALL_KEYS",
 
   save_trial_parameters: {
@@ -1493,34 +1023,12 @@ const single_implicit_completition_trial = {
   type: respondentIsMobile
     ? jsPsychHtmlButtonResponse
     : jsPsychHtmlKeyboardResponse,
-  stimulus: `
-    <div style="text-align:center;">
-      <p style="font-size: 3rem;">Part 1 Complete!</p>
-      ${
-        respondentIsMobile
-          ? "" // mobile will have a button
-          : "<p>Press any key to continue to part 2.</p>"
-      }
-    </div>
-  `,
-  button_html: respondentIsMobile
-    ? (choice, index) => {
-        return `
-          <button style="
-            font-size: clamp(2rem, 6.0vw, 6.0rem);
-            font-weight: 500;
-            padding: 2.5vh 6vw;
-            margin-top: 4vh;
-            border-radius: 2.0vw;
-            border: none;
-            background-color: rgba(62, 126, 245, 0.91);
-            color: white;
-            box-shadow: 0 0.5vw 1.5vw rgba(0,0,0,0.2);
-            cursor: pointer;
-            width: 80vw;
-          ">${choice}</button>`;
-      }
-    : undefined,
+  stimulus: screenHtml({
+    badge: goodBadge,
+    title: "Part 1 Complete!",
+    hint: "Press any key to continue to part 2.",
+  }),
+  button_html: respondentIsMobile ? primaryButton : undefined,
   choices: respondentIsMobile ? ["Continue"] : "ALL_KEYS",
   save_trial_parameters: {
     stimulus: false,
@@ -1541,41 +1049,18 @@ const multiImplicitIntroTrial = {
   type: respondentIsMobile
     ? jsPsychHtmlButtonResponse
     : jsPsychHtmlKeyboardResponse,
-  stimulus: `
-    <div style="text-align: center; font-size: 2rem; font-weight: 500;">
-      <p>Next, we will begin with a pretest to set a baseline for our Multiple Implicit portion.</p>
-      <p></p>
-     
-      ${
-        respondentIsMobile
-          ? "" // Mobile uses button
-          : `
-  <p>Please place both hands on the keyboard with index and middle fingers on the A, S, K, and L keys.</p> 
-  <p style="font-size: 1.5rem; color: #666;">Press any key to continue.</p> 
-  <img src="img/MIAT_image.png" 
-       style="max-width:40%; width:100%; height:auto; margin-top:1rem;"/>
-`
-      }
-    </div>
-  `,
-  button_html: respondentIsMobile
-    ? (choice, index) => {
-        return `
-          <button style="
-            font-size: clamp(2rem, 6vw, 6rem); 
-            font-weight: 500;
-            padding: 2.5vh 6vw;
-            margin-top: 4vh;
-            border-radius: 2vw;
-            border: none;
-            background-color: rgba(62, 126, 245, 0.91);
-            color: white;
-            box-shadow: 0 0.5vw 1.5vw rgba(0,0,0,0.2);
-            cursor: pointer;
-            width: 80vw;
-          ">${choice}</button>`;
-      }
-    : undefined,
+  stimulus: screenHtml({
+    title:
+      "Next, we will begin with a pretest to set a baseline for our Multiple Implicit portion.",
+    text: respondentIsMobile
+      ? []
+      : [
+          "Please place both hands on the keyboard with index and middle fingers on the A, S, K, and L keys.",
+        ],
+    media: keyboardHtml(["A", "S", "K", "L"]),
+    hint: "Press any key to continue.",
+  }),
+  button_html: respondentIsMobile ? primaryButton : undefined,
   choices: respondentIsMobile ? ["Continue"] : "ALL_KEYS",
   save_trial_parameters: {
     stimulus: false,
@@ -1617,35 +1102,13 @@ const multiple_pretest_completion_trial = {
   type: respondentIsMobile
     ? jsPsychHtmlButtonResponse
     : jsPsychHtmlKeyboardResponse,
-  stimulus: `
-    <div style="text-align: center; font-size: 2rem; font-weight: 500;">
-      <p>Multiple Pretest Complete!</p>
-      <p>The main task will begin next.</p>
-      ${
-        respondentIsMobile
-          ? "" // Mobile uses styled button
-          : '<p style="font-size: 1.5rem; color: #666;">Press any key to continue to the main task.</p>'
-      }
-    </div>
-  `,
-  button_html: respondentIsMobile
-    ? (choice, index) => {
-        return `
-          <button style="
-            font-size: clamp(2rem, 6vw, 6rem); 
-            font-weight: 500;
-            padding: 2.5vh 6vw;
-            margin-top: 4vh;
-            border-radius: 2vw;
-            border: none;
-            background-color: rgba(62, 126, 245, 0.91);
-            color: white;
-            box-shadow: 0 0.5vw 1.5vw rgba(0,0,0,0.2);
-            cursor: pointer;
-            width: 80vw;
-          ">${choice}</button>`;
-      }
-    : undefined,
+  stimulus: screenHtml({
+    badge: goodBadge,
+    title: "Multiple Pretest Complete!",
+    text: ["The main task will begin next."],
+    hint: "Press any key to continue to the main task.",
+  }),
+  button_html: respondentIsMobile ? primaryButton : undefined,
   choices: respondentIsMobile ? ["Continue"] : "ALL_KEYS",
   save_trial_parameters: {
     stimulus: false,
@@ -1685,12 +1148,11 @@ timeline.push(...multiple_brand_trials_with_check);
 
 timeline.push({
   type: jsPsychHtmlKeyboardResponse,
-  stimulus: `
-    <div style="text-align: center; font-size: 2rem;">
-      <p>🎉 Thank you for participating!</p>
-      <p>Please keep this window open until redirect.</p>
-    </div>
-  `,
+  stimulus: screenHtml({
+    badge: goodBadge,
+    title: "Thank you for participating!",
+    text: ["Please keep this window open until redirect."],
+  }),
   choices: "NO_KEYS",
   trial_duration: 1000,
 
