@@ -813,14 +813,14 @@ const preload = {
     "pretest_img/pretest_icecube.png",
     "pretest_img/pretest_ocean.png",
     "pretest_img/pretest_clock.png",
-    "img/Cora.webp",
-    "img/L.jpg",
-    "img/lola.png",
-    "img/ob-logo.png",
-    "img/Playtex_Sport_Logo.png",
-    "img/Tampax.png",
-    "img/Ukotex.png"
-  ],
+    "img/bodyarmor.jpg",
+    "img/gatorage_logo.png",
+    "img/liquidiv_logo.png",
+    "img/lmnt_logo.png",
+    "img/nuun_logo.webp",
+    "img/pedialyte_logo.png",
+    "img/propel.png",
+    "img/ultima_logo.png"]
 };
 
 timeline.push(preload);

@@ -1,5 +1,5 @@
 const brands = [
-    { name: "bodyarmor.jpg", img: "img/bodyarmor.jpg" },
+    {name: "bodyarmor.jpg", img: "img/bodyarmor.jpg" },
     {name: "gatorage", img: "img/gatorage_logo.png"},
     {name: "liquidiv", img: "img/liquidiv_logo.png"}, 
     {name: "lmnt", img: "img/lmnt_logo.png"},
