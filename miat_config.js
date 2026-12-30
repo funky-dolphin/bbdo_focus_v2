@@ -150,4 +150,4 @@ const pretest_images_multiple = [
 ]
 
 
-const survey_name = "Essity_Focus_Survey"
+const survey_name = "Liquid_IV_Focus_Survey"
