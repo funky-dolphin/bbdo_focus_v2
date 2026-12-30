@@ -584,7 +584,10 @@ function generateCategoryFitTrials(category, attributes) {
     territory: territoryByAttribute[attr],
   }));
 }
-const category_fit_trials = generateCategoryFitTrials(category, attributes);
+// Shuffled per respondent so territories aren't confounded with practice or fatigue
+const category_fit_trials = jsPsych.randomization.shuffle(
+  generateCategoryFitTrials(category, attributes),
+);
 
 //------------------------------------------------------------------------------------------------------
 function generateCompleteBrandAttributeTrials(attributes, brands) {
