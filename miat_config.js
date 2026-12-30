@@ -1,15 +1,16 @@
 const brands = [
-    { name: "Cora", img: "img/Cora.webp" },
-    {name: "L", img: "img/L.jpg"},
-    {name: "Lola", img: "img/lola.png"}, 
-    {name: "OB", img: "img/ob-logo.png"},
-    {name: "PlayTex Sport", img: "img/Playtex_Sport_Logo.png"},
-    {name: "Tampax", img: "img/Tampax.png"},
-    {name: "Ukotex", img: "img/Ukotex.png"},
+    { name: "bodyarmor.jpg", img: "img/bodyarmor.jpg" },
+    {name: "gatorage", img: "img/gatorage_logo.png"},
+    {name: "liquidiv", img: "img/liquidiv_logo.png"}, 
+    {name: "lmnt", img: "img/lmnt_logo.png"},
+    {name: "nuun", img: "img/nuun_logo.webp"},
+    {name: "pedialyte", img: "img/pedialyte_logo.png"},
+    {name: "propel", img: "img/propel.png"},
+    {name: "ultima", img:"img/ultima_logo.png"}
    
   ];
 
-const category ="Tampons";
+const category ="Hydration";
 
 // Each attribute belongs to exactly one territory; both are saved with every response.
 const territories = [
