@@ -90,6 +90,13 @@ const jsPsych = initJsPsych({
 jsPsych.data.addProperties({ rdud: rdud, mobile: respondentIsMobile });
 
 const respondent_id = jsPsych.randomization.randomID(10);
+
+// Flat attribute list, plus a lookup from attribute to its territory (see miat_config.js)
+const attributes = territories.flatMap((t) => t.attributes);
+const territoryByAttribute = Object.fromEntries(
+  territories.flatMap((t) => t.attributes.map((attr) => [attr, t.territory])),
+);
+
 const timeline = [];
 
 const mobileBreakerTrial = {
@@ -377,6 +384,7 @@ function generateFlatMultiBrandTrials(
         part: partLabel,
         respondent_id: respondentId,
         attribute: vars.attribute, // ✅ correct
+        territory: vars.territory ?? null, // pretest attributes have no territory
         image_names: imageNames,
         image_paths: imagePaths,
         correct_image: isPretest ? vars.correct_image : null,
@@ -573,6 +581,7 @@ function generateCategoryFitTrials(category, attributes) {
   return attributes.map((attr) => ({
     category: category,
     attribute: attr,
+    territory: territoryByAttribute[attr],
   }));
 }
 const category_fit_trials = generateCategoryFitTrials(category, attributes);
@@ -616,6 +625,7 @@ function generateCompleteBrandAttributeTrials(attributes, brands) {
 
       trials.push({
         attribute: attr,
+        territory: territoryByAttribute[attr],
         brand_options: trialBrands.map((b) => b.name),
         brand_images: trialBrands.map((b) => b.img),
       });
@@ -733,6 +743,17 @@ function wrapPretestBlock(trials, minCorrect, partLabel) {
     data: { trial_category: "mobile_breaker" },
   };
 
+  // Score the latest attempt from its answers only. Breaker and feedback rows
+  // must not count towards the window, or they push real answers out of it.
+  const questionCount = trials.filter((t) => t.data.part === partLabel).length;
+  const countCorrect = () =>
+    jsPsych.data
+      .get()
+      .filterCustom((d) => d.part === partLabel)
+      .last(questionCount)
+      .filter({ accurate: true })
+      .count();
+
   return {
     timeline: [
       { timeline: trials },
@@ -746,15 +767,7 @@ function wrapPretestBlock(trials, minCorrect, partLabel) {
           ? jsPsychHtmlButtonResponse
           : jsPsychHtmlKeyboardResponse,
         stimulus: function () {
-          const blockData = jsPsych.data
-            .get()
-            .last(trials.length)
-            .filter(
-              (d) =>
-                d.part === partLabel && d.trial_category !== "mobile_breaker",
-            );
-
-          const correctCount = blockData.filter({ accurate: true }).count();
+          const correctCount = countCorrect();
 
           return correctCount >= minCorrect
             ? screenHtml({
@@ -782,15 +795,7 @@ function wrapPretestBlock(trials, minCorrect, partLabel) {
     ],
 
     loop_function: function () {
-      const blockData = jsPsych.data
-        .get()
-        .last(trials.length)
-        .filter(
-          (d) => d.part === partLabel && d.trial_category !== "mobile_breaker",
-        );
-
-      const correctCount = blockData.filter({ accurate: true }).count();
-      return correctCount < minCorrect;
+      return countCorrect() < minCorrect;
     },
   };
 }
